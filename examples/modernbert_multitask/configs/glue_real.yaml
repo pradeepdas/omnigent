@@ -1,0 +1,56 @@
+# Real-data run — REQUIRES NETWORK.
+#
+# Downloads the pretrained answerdotai/ModernBERT-base encoder plus small
+# subsets of two real single-text classification datasets:
+#   - sentiment: GLUE SST-2 (binary)
+#   - topic:     AG News (4-way)
+#
+# Install the optional dependency first:  pip install "datasets>=2.19"
+# Then:  python -m modernbert_multitask.train --config configs/glue_real.yaml
+#
+# CPU works but is slow with the ~150M-param pretrained encoder; a GPU
+# (device: cuda) is recommended for this config.
+
+model:
+  tiny: false
+  model_name: answerdotai/ModernBERT-base
+  pooling: mean
+  dropout: 0.1
+
+data:
+  source: hf
+  max_length: 128
+  seed: 0
+  tasks:
+    - name: sentiment
+      hf_dataset: glue
+      hf_config: sst2
+      text_field: sentence
+      label_field: label
+      train_split: train
+      eval_split: validation # sst2 "test" labels are hidden (-1)
+      num_labels: 2
+      max_train: 2000
+      max_eval: 400
+    - name: topic
+      hf_dataset: ag_news
+      text_field: text
+      label_field: label
+      train_split: train
+      eval_split: test # ag_news ships train/test only
+      num_labels: 4
+      max_train: 2000
+      max_eval: 400
+
+train:
+  epochs: 1
+  batch_size: 16
+  lr: 0.00002
+  weight_decay: 0.01
+  warmup_ratio: 0.06
+  sampling: proportional
+  eval_every: 100
+  log_every: 20
+  seed: 0
+  device: cpu
+  output_dir: outputs/glue_real

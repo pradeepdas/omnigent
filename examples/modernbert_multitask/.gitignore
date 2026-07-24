@@ -1,0 +1,7 @@
+# Training run artifacts and Python caches — not source.
+outputs/
+*.pt
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.ruff_cache/

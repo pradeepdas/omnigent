@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "modernbert-multitask"
+version = "0.1.0"
+description = "Multi-task supervised fine-tuning for ModernBERT (offline toy + optional real data)."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2",
+    "transformers>=4.48",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Only needed for `data.source: hf` (real datasets; requires network).
+real = ["datasets>=2.19"]
+
+[project.scripts]
+modernbert-multitask-train = "modernbert_multitask.train:main"
+
+[tool.setuptools]
+packages = ["modernbert_multitask"]
+
+[tool.pytest.ini_options]
+# Make the package importable without an editable install when running
+# `pytest` from this directory.
+pythonpath = ["."]
+testpaths = ["tests"]
